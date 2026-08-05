@@ -33,6 +33,7 @@ export interface WhatsAppChannelConfig {
 export interface OpenClawConfig {
   provider: 'anthropic' | 'openai' | 'ollama';
   model: string;
+  digestDmRecipients?: string[];
   agents: AgentsConfig;
   bindings?: BindingConfig[];
   channels?: { whatsapp?: WhatsAppChannelConfig };
@@ -71,6 +72,7 @@ export interface CronRun {
 
 export interface BufferedMessage {
   from: string;
+  id?: string;
   pushName?: string;
   body: string;
   timestamp: number;

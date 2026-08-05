@@ -59,6 +59,7 @@ async function callOllama(model: string, system: string, user: string): Promise<
     body: JSON.stringify({
       model,
       stream: false,
+      options: { temperature: 0.1 },
       messages: [
         { role: 'system', content: system },
         { role: 'user', content: user },

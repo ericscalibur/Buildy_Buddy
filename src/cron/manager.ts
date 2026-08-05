@@ -8,6 +8,7 @@ import {
   RUN_HISTORY_DIR,
 } from '../config/loader.js';
 import { runDigestAgent } from '../agents/runner.js';
+import { buildScoreTable } from '../agents/scoring.js';
 import { sendTextMessage } from '../channels/whatsapp/index.js';
 import type { CronJob, CronRun } from '../config/types.js';
 
@@ -62,7 +63,14 @@ export async function executeJob(job: CronJob): Promise<string> {
 
     if (job.announce && result.trim() !== 'NO_REPLY') {
       await sendTextMessage(job.to.replace(/^group:/, ''), result);
+
     }
+
+    try {
+      const scoreTable = buildScoreTable(job.to.replace(/^group:/, ''));
+      // score DM paused — scoring still computes, delivery disabled pending admin go-ahead
+      if (scoreTable) { /* not sending */ }
+    } catch (e) { console.error('[score] failed:', e); }
 
     run.finishedAt = new Date().toISOString();
     run.status = 'success';
