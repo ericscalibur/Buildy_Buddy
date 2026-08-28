@@ -169,15 +169,31 @@ buildy cron add --name daily-digest --cron "0 20 * * *" --tz "America/El_Salvado
 
 ## Push notifications (ntfy.sh)
 
-Buildy sends a push notification when WhatsApp disconnects or the gateway stops.
+Buildy sends a push notification when WhatsApp disconnects, reconnects, or the
+gateway stops. Configured by environment variable — if `BUILDY_NTFY_TOPIC` is
+unset, notifications are skipped and everything else runs normally.
+
+| Variable | Required | Default | Purpose |
+|---|---|---|---|
+| `BUILDY_NTFY_TOPIC` | yes | — | Topic name. Alerts are disabled when unset. |
+| `BUILDY_NTFY_SERVER` | no | `https://ntfy.sh` | Base URL, for a self-hosted ntfy instance. |
+| `BUILDY_NTFY_TOKEN` | no | — | Bearer token, for access-protected topics. |
+
+**Pick a long, random topic name.** Public ntfy topics are unauthenticated:
+anyone who knows the name can read your alerts *and* publish fake ones to it.
+
+```bash
+export BUILDY_NTFY_TOPIC="buildy-$(openssl rand -hex 6)"
+```
 
 1. Download the [ntfy app](https://ntfy.sh) on your phone
-2. Subscribe to your topic (e.g. `buildy-bies-alert`) with **Instant delivery in doze mode** checked
-3. The topic is hardcoded in `src/channels/whatsapp/index.ts` and `src/gateway.ts` — update it to match yours
+2. Subscribe to that topic with **Instant delivery in doze mode** checked
+3. Set the variable wherever the gateway runs (shell profile, launchd plist
+   `EnvironmentVariables`, or systemd `Environment=`)
 
 To test:
 ```bash
-curl -d "test" https://ntfy.sh/your-topic-name
+curl -d "test" "https://ntfy.sh/$BUILDY_NTFY_TOPIC"
 ```
 
 ---
