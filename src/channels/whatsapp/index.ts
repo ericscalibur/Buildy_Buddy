@@ -9,6 +9,7 @@ import { Boom } from '@hapi/boom';
 import { join } from 'path';
 import { CREDENTIALS_DIR, appendToBuffer, persistMessage, persistReaction, lookupMessageAuthor, loadConfig, removeFromBuffer } from '../../config/loader.js';
 import type { BufferedMessage } from '../../config/types.js';
+import { notify } from '../../notify.js';
 
 export type ConnectionStatus = 'disconnected' | 'connecting' | 'connected' | 'qr';
 
@@ -50,7 +51,7 @@ export async function connect(onQR?: (qr: string) => void): Promise<void> {
     },
     printQRInTerminal: false,
     logger: silentLogger,
-    browser: ['OpenClaw', 'Chrome', '1.0.0'],
+    browser: ['Buildy Buddy', 'Chrome', '1.0.0'],
   });
 
   sock.ev.on('creds.update', saveCreds);
@@ -74,11 +75,10 @@ export async function connect(onQR?: (qr: string) => void): Promise<void> {
           if (reconnectTimer) clearTimeout(reconnectTimer);
           reconnectTimer = setTimeout(() => { reconnecting = false; connect(onQR); }, 5000);
         }
-        fetch('https://ntfy.sh/buildy-bies-alert', {
-          method: 'POST',
-          body: 'Buildy WhatsApp disconnected — messages will not be buffered until reconnected.',
-          headers: { Title: 'Buildy Alert', Priority: 'urgent', Tags: 'warning' },
-        }).catch(() => {});
+        notify('Buildy WhatsApp disconnected — messages will not be buffered until reconnected.', {
+          priority: 'urgent',
+          tags: 'warning',
+        });
       }
     } else if (connection === 'open') {
       const wasReconnect = hasConnectedBefore;
@@ -88,11 +88,9 @@ export async function connect(onQR?: (qr: string) => void): Promise<void> {
       qrCode = null;
       console.log('[whatsapp] connected');
       if (wasReconnect) {
-        fetch('https://ntfy.sh/buildy-bies-alert', {
-          method: 'POST',
-          body: 'Buildy WhatsApp reconnected — all good.',
-          headers: { Title: 'Buildy Alert', Priority: 'default', Tags: 'white_check_mark' },
-        }).catch(() => {});
+        notify('Buildy WhatsApp reconnected — all good.', {
+          tags: 'white_check_mark',
+        });
       }
     }
   });

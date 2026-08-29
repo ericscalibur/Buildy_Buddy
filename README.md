@@ -171,13 +171,30 @@ buildy cron add --name daily-digest --cron "0 20 * * *" --tz "America/El_Salvado
 
 Buildy sends a push notification when WhatsApp disconnects or the gateway stops.
 
-1. Download the [ntfy app](https://ntfy.sh) on your phone
-2. Subscribe to your topic (e.g. `buildy-bies-alert`) with **Instant delivery in doze mode** checked
-3. The topic is hardcoded in `src/channels/whatsapp/index.ts` and `src/gateway.ts` — update it to match yours
+**ntfy topics are unauthenticated — the topic name is the only secret.** Anyone who
+learns it can read Buildy's alerts and post fake ones, so never commit it. Buildy
+reads it from the environment and skips alerts entirely when it is unset.
+
+1. Generate a random, unguessable topic name:
+   ```bash
+   echo "buildy-$(openssl rand -hex 12)"
+   ```
+2. Export it for the gateway process. Under launchd, add it to
+   `~/Library/LaunchAgents/com.openclaw.gateway.plist`:
+   ```xml
+   <key>EnvironmentVariables</key>
+   <dict>
+     <key>BUILDY_NTFY_TOPIC</key>
+     <string>buildy-xxxxxxxxxxxxxxxxxxxxxxxx</string>
+   </dict>
+   ```
+   (Optional: `BUILDY_NTFY_SERVER` to point at a self-hosted ntfy instead of `https://ntfy.sh`.)
+3. Download the [ntfy app](https://ntfy.sh) on your phone and subscribe to that topic
+   with **Instant delivery in doze mode** checked.
 
 To test:
 ```bash
-curl -d "test" https://ntfy.sh/your-topic-name
+curl -d "test" "https://ntfy.sh/$BUILDY_NTFY_TOPIC"
 ```
 
 ---

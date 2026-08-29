@@ -11,7 +11,7 @@ async function start() {
   const sock = makeWASocket({
     version,
     auth: { creds: state.creds, keys: makeCacheableSignalKeyStore(state.keys, console) },
-    browser: ["OpenClaw", "Chrome", "1.0.0"],
+    browser: ["Buildy Buddy", "Chrome", "1.0.0"],
   });
   sock.ev.on("creds.update", saveCreds);
   sock.ev.on("connection.update", (u) => {

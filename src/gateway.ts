@@ -3,6 +3,7 @@ import { initDirectories, PID_FILE } from './config/loader.js';
 import { connect } from './channels/whatsapp/index.js';
 import { startScheduler } from './cron/manager.js';
 import { startApiServer } from './api/server.js';
+import { notify, ntfyConfigured } from './notify.js';
 
 export async function startGateway() {
   await initDirectories();
@@ -10,6 +11,10 @@ export async function startGateway() {
 
   process.on('SIGINT', cleanup);
   process.on('SIGTERM', cleanup);
+
+  if (!ntfyConfigured()) {
+    console.warn('[ntfy] BUILDY_NTFY_TOPIC is not set — push alerts are disabled.');
+  }
 
   console.log('Starting OpenClaw gateway...');
   await startApiServer();
@@ -21,10 +26,9 @@ export async function startGateway() {
 async function cleanup() {
   console.log('\nShutting down...');
   try { await unlink(PID_FILE); } catch {}
-  fetch('https://ntfy.sh/buildy-bies-alert', {
-    method: 'POST',
-    body: 'Buildy gateway stopped — no digest will run until restarted.',
-    headers: { Title: 'Buildy Alert', Priority: 'urgent', Tags: 'stop' },
-  }).catch(() => {});
+  notify('Buildy gateway stopped — no digest will run until restarted.', {
+    priority: 'urgent',
+    tags: 'stop',
+  });
   setTimeout(() => process.exit(0), 500);
 }
